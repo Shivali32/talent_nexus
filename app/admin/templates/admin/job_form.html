@@ -1,0 +1,144 @@
+{% extends "base-admin.html" %}
+
+{% block title %} {% if action == 'create' %}Create Job{% else %}Edit Job{% endif %} {% endblock %} 
+
+{% block content %}
+
+  <div class="page-wrapper">
+    <div class="container my-4">
+      
+      <!-- Header -->
+      <div class="mb-4">
+        <div>
+          <h1 class="h2 font-weight-bold mb-1">{% if action == 'create' %}Create New Job{% else %}Edit Job{% endif %}</h1>
+          <p class="text-muted mb-0">{% if action == 'create' %}Add a new job posting{% else %}Update job details{% endif %}</p>
+        </div>
+      </div>
+
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="opacity: 1;">
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Job Form -->
+      <div class="row justify-content-center">
+        <div class="col-lg-12">
+          <div class="card shadow-sm">
+            <div class="card-header">
+              <h3 class="card-title mb-0">Job Details</h3>
+            </div>
+            <div class="card-body">
+              <form method="POST" action="">
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Job ID</label>
+                    <input type="number" class="form-control" name="job_id" value="{{ job.job_id if job and job.job_id else '' }}" placeholder="Auto-generated if left empty">
+                    <small class="text-muted">Leave empty to auto-generate</small>
+                  </div>
+                  
+                  <!-- <div class="col-md-6 mb-3">
+                    <label class="form-label">Company Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="company_name" value="{{ job.company_name if job else 'Wells Fargo' }}" required>
+                  </div> -->
+                  
+                  <div class="col-md-12 mb-3">
+                    <label class="form-label">Job Title <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="title" value="{{ job.title if job else '' }}" required>
+                  </div>
+                  
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Location <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="location" value="{{ job.location if job else '' }}" required placeholder="e.g., San Francisco, CA">
+                  </div>
+                  
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Work Type <span class="text-danger">*</span></label>
+                    <select class="form-control" name="formatted_work_type" required>
+                      <option value="Full-time" {% if job and job.formatted_work_type == 'Full-time' %}selected{% endif %}>Full-time</option>
+                      <option value="Part-time" {% if job and job.formatted_work_type == 'Part-time' %}selected{% endif %}>Part-time</option>
+                      <option value="Contract" {% if job and job.formatted_work_type == 'Contract' %}selected{% endif %}>Contract</option>
+                      <option value="Internship" {% if job and job.formatted_work_type == 'Internship' %}selected{% endif %}>Internship</option>
+                      <option value="Temporary" {% if job and job.formatted_work_type == 'Temporary' %}selected{% endif %}>Temporary</option>
+                    </select>
+                  </div>
+                  
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Experience Level <span class="text-danger">*</span></label>
+                    <select class="form-control" name="formatted_experience_level" required>
+                      <option value="Entry" {% if job and job.formatted_experience_level == 'Entry' %}selected{% endif %}>Entry</option>
+                      <option value="Associate" {% if not job or job.formatted_experience_level == 'Associate' %}selected{% endif %}>Associate</option>
+                      <option value="Mid-Senior" {% if job and job.formatted_experience_level == 'Mid-Senior' %}selected{% endif %}>Mid-Senior</option>
+                      <option value="Senior" {% if job and job.formatted_experience_level == 'Senior' %}selected{% endif %}>Senior</option>
+                      <option value="Executive" {% if job and job.formatted_experience_level == 'Executive' %}selected{% endif %}>Executive</option>
+                    </select>
+                  </div>
+                  
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Annual Salary</label>
+                    <input type="number" step="0.01" class="form-control" name="annual_salary" value="{{ job.annual_salary if job and job.annual_salary else '' }}" placeholder="e.g., 56992.00">
+                  </div>
+                  
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Listed Date</label>
+                    <input type="date" class="form-control" name="listed_date" value="{{ job.listed_date if job and job.listed_date else (default_date if action == 'create' else '') }}">
+                  </div>
+                  
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Listed Time</label>
+                    <input type="time" class="form-control" name="listed_time_only" value="{{ job.listed_time_only if job and job.listed_time_only else (default_time if action == 'create' else '') }}" step="1">
+                  </div>
+                  
+                  <div class="col-md-12 mb-3">
+                    <label class="form-label">Job Description <span class="text-danger">*</span></label>
+                    <textarea class="form-control" name="description" rows="8" required>{{ job.description if job else '' }}</textarea>
+                  </div>
+                </div>
+                
+                <div class="form-footer">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fe fe-save mr-1"></i>{% if action == 'create' %}Create Job{% else %}Update Job{% endif %}
+                  </button>
+                  <a href={{ url_for('admin_blueprint.jobs_list') }} class="btn btn-secondary ml-2">Cancel</a>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        
+        <!-- <div class="col-lg-4">
+          <div class="card shadow-sm">
+            <div class="card-header">
+              <h3 class="card-title mb-0">Information</h3>
+            </div>
+            <div class="card-body">
+              <p class="text-muted">Fill in all required fields marked with <span class="text-danger">*</span> to create a job posting.</p>
+              <hr>
+              <p class="small text-muted mb-0">
+                <strong>Tips:</strong><br>
+                • Use clear, descriptive job titles<br>
+                • Include detailed job descriptions<br>
+                • Set appropriate experience level<br>
+                • Add annual salary if available<br>
+                • Job ID will be auto-generated if not provided
+              </p>
+            </div>
+          </div>
+        </div>
+      </div> -->
+
+    </div>
+  </div>
+
+{% endblock content %}
+
+{% block javascripts %}
+{% endblock javascripts %}

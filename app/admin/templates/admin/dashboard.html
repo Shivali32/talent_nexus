@@ -1,0 +1,281 @@
+{% extends "base-admin.html" %}
+
+{% block title %} Recruiter Dashboard {% endblock %} 
+
+{% block content %}
+<style>
+  .stat-card-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+  }
+  .stat-card-icon.blue { background-color: rgba(215, 30, 43, 0.2); color: #D71E2B; }
+  .stat-card-icon.purple { background-color: rgba(215, 30, 43, 0.2); color: #D71E2B; }
+  .stat-card-icon.orange { background-color: rgba(215, 30, 43, 0.2); color: #D71E2B; }
+  .stat-card-icon.green { background-color: rgba(215, 30, 43, 0.2); color: #D71E2B; }
+  .nav-tabs .nav-link.active {
+    border-color: #D71E2B !important;
+    color: #D71E2B !important;
+    background-color: #f8f9fa !important;
+  }
+  .badge-status {
+    background-color: #D71E2B !important;
+    color: white !important;
+  }
+</style>
+
+  <div class="page-wrapper">
+    <div class="container my-4">
+      
+      <!-- Header -->
+      <div class="mb-4">
+        <div>
+          <h1 class="h2 font-weight-bold mb-1">Recruiter Dashboard</h1>
+          <p class="text-muted mb-0">Manage and track all job applications</p>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="row mb-4">
+        <div class="col-md-6 col-lg-3 mb-4">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="text-muted mb-1">Total Applications</div>
+                  <div class="h2 mb-0 font-weight-bold">{{ total_applications }}</div>
+                  <div class="text-muted small">{{ total_applications }} this month</div>
+                </div>
+                <div class="stat-card-icon blue">
+                  <i class="fe fe-users"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-4">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="text-muted mb-1">New Applications</div>
+                  <div class="h2 mb-0 font-weight-bold">{{ new_applications }}</div>
+                  <div class="text-muted small">Pending review</div>
+                </div>
+                <div class="stat-card-icon purple">
+                  <i class="fe fe-file-text"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-4">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="text-muted mb-1">Under Review</div>
+                  <div class="h2 mb-0 font-weight-bold">{{ under_review }}</div>
+                  <div class="text-muted small">In progress</div>
+                </div>
+                <div class="stat-card-icon orange">
+                  <i class="fe fe-clock"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-4">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="text-muted mb-1">Interview Stage</div>
+                  <div class="h2 mb-0 font-weight-bold">{{ interview_stage }}</div>
+                  <div class="text-muted small">Active candidates</div>
+                </div>
+                <div class="stat-card-icon green">
+                  <i class="fe fe-check-circle"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="row">
+        <!-- All Applications Section -->
+        <div class="col-lg-8 mb-4">
+          <div class="card shadow-sm">
+            <div class="card-header">
+              <h3 class="card-title mb-0">All Applications</h3>
+            </div>
+            <div class="card-body">
+              <!-- Tabs -->
+              <ul class="nav nav-tabs mb-3">
+                <li class="nav-item">
+                  <a class="nav-link active" data-toggle="tab" href="#all">All ({{ total_applications }})</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" data-toggle="tab" href="#applied">Applied ({{ new_applications }})</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" data-toggle="tab" href="#reviewing">Reviewing ({{ under_review }})</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" data-toggle="tab" href="#interview">Interview ({{ interview_stage }})</a>
+                </li>
+              </ul>
+
+              <!-- Table -->
+              <div class="table-responsive">
+                {% if applications %}
+                <table class="table table-hover">
+                  <thead>
+                    <tr>
+                      <th>Candidate</th>
+                      <th>Position</th>
+                      <th>Applied Date</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for app in applications %}
+                    <tr>
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <div class="avatar avatar-sm mr-3" style="background-color: #D71E2B; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; width: 40px; height: 40px; border-radius: 50%;">
+                            {{ app.candidate_name[0] }}
+                          </div>
+                          <div>
+                            <div class="font-weight-bold">{{ app.candidate_name }}</div>
+                            <div class="small text-muted">
+                              <i class="fe fe-mail mr-1"></i>{{ app.candidate_email }}
+                            </div>
+                            <div class="small text-muted">
+                              <i class="fe fe-phone mr-1"></i>{{ app.candidate_phone }}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div class="font-weight-bold">{{ app.position }}</div>
+                      </td>
+                      <td>
+                        <div class="text-muted">{{ app.applied_date }}</div>
+                      </td>
+                      <td>
+                        <span class="badge badge-status">{{ app.status }}</span>
+                      </td>
+                      <td>
+                        <div class="d-flex">
+                          <a href="#" class="icon mr-2" style="color: #D71E2B;">
+                            <i class="fe fe-external-link"></i>
+                          </a>
+                          <a href="#" class="icon" style="color: #dc3545;">
+                            <i class="fe fe-trash-2"></i>
+                          </a>
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                  <i class="fe fe-inbox" style="font-size: 48px; opacity: 0.3;"></i>
+                  <p class="mt-2">No applications found</p>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Application Status Breakdown -->
+        <div class="col-lg-4 mb-4">
+          <div class="card shadow-sm">
+            <div class="card-header">
+              <h3 class="card-title mb-0">Application Status Breakdown</h3>
+            </div>
+            <div class="card-body">
+              <div id="chart-pie-status" style="height: 300px;"></div>
+              <div class="mt-3">
+                {% if total_applications > 0 %}
+                  {% for status, count in status_counts.items() %}
+                  {% if count > 0 %}
+                  <div class="d-flex align-items-center mb-2">
+                    <span class="badge badge-status mr-2" style="width: 12px; height: 12px; padding: 0; border-radius: 50%;"></span>
+                    <span class="flex-fill">{{ status }}</span>
+                    <span class="text-muted">{{ count }} ({{ "%.1f"|format(count / total_applications * 100) }}%)</span>
+                  </div>
+                  {% endif %}
+                  {% endfor %}
+                {% else %}
+                  <div class="text-center text-muted py-4">
+                    <i class="fe fe-inbox" style="font-size: 48px; opacity: 0.3;"></i>
+                    <p class="mt-2">No applications yet</p>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+  require(['c3', 'jquery'], function(c3, $) {
+    $(document).ready(function(){
+      var statusData = [];
+      {% for status, count in status_counts.items() %}
+        {% if count > 0 %}
+        statusData.push(['{{ status }}', {{ count }}]);
+        {% endif %}
+      {% endfor %}
+
+      // If no data, show empty state
+      if (statusData.length === 0) {
+        statusData = [['No Applications', 1]];
+      }
+
+      var chart = c3.generate({
+        bindto: '#chart-pie-status',
+        data: {
+          columns: statusData,
+          type: 'pie',
+          colors: {
+            'Applied': '#D71E2B',
+            'Reviewing': '#B81B26',
+            'Interview': '#8B0000',
+            'No Applications': '#e0e0e0'
+          }
+        },
+        pie: {
+          label: {
+            format: function (value, ratio, id) {
+              return d3.format('.1%')(ratio);
+            }
+          }
+        }
+      });
+    });
+  });
+</script>
+{% endblock javascripts %}
+

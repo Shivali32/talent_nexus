@@ -1,0 +1,183 @@
+{% extends "base-site.html" %}
+
+{% block title %} {{ job.get('title', 'Job Details') }} {% endblock %} 
+
+{% block content %}
+<style>
+  .btn-primary {
+    background-color: #D71E2B !important;
+    border-color: #D71E2B !important;
+  }
+  .btn-primary:hover {
+    background-color: #B81B26 !important;
+    border-color: #B81B26 !important;
+  }
+  .badge-primary {
+    background-color: #D71E2B !important;
+    color: white !important;
+  }
+  /* Work Type Badge Colors */
+  .badge-work-type-fulltime {
+    background-color: #28a745 !important;
+    color: white !important;
+  }
+  .badge-work-type-parttime {
+    background-color: #007bff !important;
+    color: white !important;
+  }
+  .badge-work-type-contract {
+    background-color: #ffc107 !important;
+    color: #212529 !important;
+  }
+  .badge-work-type-internship {
+    background-color: #6f42c1 !important;
+    color: white !important;
+  }
+  .badge-work-type-temporary {
+    background-color: #fd7e14 !important;
+    color: white !important;
+  }
+  .job-detail-card {
+    border-left: 4px solid #D71E2B;
+  }
+  /* Ensure header buttons align properly */
+  .card-header .d-flex {
+    width: 100%;
+  }
+  .card-header h2 {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+  .card-header .btn {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+</style>
+
+  <div class="page-wrapper">
+    <div class="container my-5">
+      
+      <!-- Back Button -->
+      <div class="mb-4">
+        <a href={{ url_for('home_blueprint.index') }} class="btn btn-outline-secondary">
+          <i class="fe fe-arrow-left mr-2"></i>Back to Job Listings
+        </a>
+      </div>
+
+      <!-- Job Details Card -->
+      <div class="card shadow-lg job-detail-card">
+        <div class="card-header" style="background-color: #D71E2B; color: white;">
+          <div class="d-flex justify-content-between align-items-center w-100">
+            <h2 class="h3 font-weight-bold mb-0">Job Details</h2>
+            <button class="btn btn-light btn-lg">
+              <i class="fe fe-send mr-2"></i>Apply Now
+            </button>
+          </div>
+        </div>
+        <div class="card-body p-4">
+          <div class="row">
+            <div class="col-md-6 mb-4">
+              <strong class="text-muted d-block mb-2">Job ID</strong>
+              <div class="h5">{{ job.get('job_id', 'N/A') }}</div>
+            </div>
+            
+            <div class="col-md-12 mb-4">
+              <strong class="text-muted d-block mb-2">Job Title</strong>
+              <div class="h3 font-weight-bold">{{ job.get('title', 'N/A') }}</div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+              <strong class="text-muted d-block mb-2">
+                <i class="fe fe-map-pin mr-1"></i>Location
+              </strong>
+              <div class="h5">{{ job.get('location', 'N/A') }}</div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+              <strong class="text-muted d-block mb-2">Work Type</strong>
+              <div>
+                {% set work_type = job.get('formatted_work_type', 'N/A') %}
+                {% if work_type == 'Full-time' %}
+                  <span class="badge badge-work-type-fulltime badge-lg">{{ work_type }}</span>
+                {% elif work_type == 'Part-time' %}
+                  <span class="badge badge-work-type-parttime badge-lg">{{ work_type }}</span>
+                {% elif work_type == 'Contract' %}
+                  <span class="badge badge-work-type-contract badge-lg">{{ work_type }}</span>
+                {% elif work_type == 'Internship' %}
+                  <span class="badge badge-work-type-internship badge-lg">{{ work_type }}</span>
+                {% elif work_type == 'Temporary' %}
+                  <span class="badge badge-work-type-temporary badge-lg">{{ work_type }}</span>
+                {% else %}
+                  <span class="badge badge-primary badge-lg">{{ work_type }}</span>
+                {% endif %}
+              </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+              <strong class="text-muted d-block mb-2">
+                <i class="fe fe-user mr-1"></i>Experience Level
+              </strong>
+              <div class="h5">{{ job.get('formatted_experience_level', 'N/A') }}</div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+              <strong class="text-muted d-block mb-2">
+                <i class="fe fe-dollar-sign mr-1"></i>Annual Salary
+              </strong>
+              <div class="h5">
+                {% if job.get('annual_salary') is not none %}
+                  ${{ "{:,.2f}".format(job.annual_salary) }}
+                {% else %}
+                  Not specified
+                {% endif %}
+              </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+              <strong class="text-muted d-block mb-2">
+                <i class="fe fe-calendar mr-1"></i>Listed Date
+              </strong>
+              <div class="h5">{{ job.get('listed_date', 'N/A') }}</div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+              <strong class="text-muted d-block mb-2">
+                <i class="fe fe-clock mr-1"></i>Listed Time
+              </strong>
+              <div class="h5">{{ job.get('listed_time_only', 'N/A') }}</div>
+            </div>
+            
+            <div class="col-md-12 mb-4">
+              <strong class="text-muted d-block mb-3">Job Description</strong>
+              <div class="text-muted" style="white-space: pre-wrap; padding: 20px; background-color: #f8f9fa; border-radius: 4px; line-height: 1.6; font-size: 1rem;">
+                {{ job.get('description', 'No description available') }}
+              </div>
+            </div>
+          </div>
+          
+          <!-- Apply Now Button -->
+          <div class="mt-4 pt-4 border-top">
+            <div class="row">
+              <div class="col-md-6">
+                <a href={{ url_for('home_blueprint.index') }} class="btn btn-outline-secondary btn-lg">
+                  <i class="fe fe-arrow-left mr-2"></i>Back to Listings
+                </a>
+              </div>
+              <div class="col-md-6 text-right">
+                <button class="btn btn-primary btn-lg">
+                  <i class="fe fe-send mr-2"></i>Apply Now
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+{% endblock content %}
+
+{% block javascripts %}
+{% endblock javascripts %}
+

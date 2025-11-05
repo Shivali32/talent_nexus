@@ -1,0 +1,17 @@
+# Render.com deployment configuration
+# This file defines your web service
+
+services:
+  - type: web
+    name: talent-nexus
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn run:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: APPSEED_CONFIG_MODE
+        value: Production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.12.0
+
