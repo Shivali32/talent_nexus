@@ -22,4 +22,7 @@ app = create_app(config_mode)
 Migrate(app, db)
 
 if __name__ == "__main__":
-    app.run()
+    # Use use_reloader=False on Windows to avoid socket errors
+    import sys
+    use_reloader = sys.platform != 'win32'
+    app.run(debug=True, use_reloader=use_reloader)

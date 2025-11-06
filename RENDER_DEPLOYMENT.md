@@ -3,7 +3,7 @@
 ## ✅ Why Render.com?
 
 Render.com is an excellent choice for Flask applications because:
-- **Free tier available** for web services
+- **Free tier available** for web services (no credit card required!)
 - **Native Python/Flask support** - no serverless limitations
 - **Automatic HTTPS** with custom domains
 - **Zero-downtime deployments**
@@ -16,7 +16,7 @@ Render.com is an excellent choice for Flask applications because:
 2. **Render.com Account** - Sign up at [render.com](https://render.com)
 3. **MongoDB Atlas Account** - Already configured ✅
 
-## 🚀 Deployment Steps
+## 🚀 Deployment Steps (Free Tier - No Credit Card Required)
 
 ### Step 1: Prepare Your Repository
 
@@ -30,35 +30,32 @@ Render.com is an excellent choice for Flask applications because:
 2. **Verify these files exist** in your repository:
    - ✅ `requirements.txt`
    - ✅ `Procfile`
-   - ✅ `render.yaml` (optional, but recommended)
    - ✅ `run.py`
    - ✅ `config.py`
 
-### Step 2: Create Web Service on Render
+### Step 2: Create Web Service on Render (Manual Setup - Free Tier)
 
-**Option A: Using render.yaml (Recommended - Automatic Setup)**
-
-1. Go to [Render Dashboard](https://dashboard.render.com)
-2. Click **"New +"** → **"Blueprint"**
-3. Connect your Git repository
-4. Render will automatically detect `render.yaml` and configure everything
-5. Review and click **"Apply"**
-
-**Option B: Manual Setup**
+**Important:** Skip the Blueprint option (it requires a credit card). Use Manual Setup instead!
 
 1. Go to [Render Dashboard](https://dashboard.render.com)
-2. Click **"New +"** → **"Web Service"**
+2. Click **"New +"** → **"Web Service"** (NOT Blueprint)
 3. Connect your Git repository (GitHub/GitLab/Bitbucket)
-4. Configure:
+4. Configure the service:
    - **Name**: `talent-nexus` (or your preferred name)
    - **Environment**: `Python 3`
+   - **Region**: Choose closest to you (e.g., `Oregon (US West)`)
+   - **Branch**: `main` (or your default branch)
+   - **Root Directory**: Leave empty (or `.` if needed)
    - **Build Command**: `pip install -r requirements.txt`
    - **Start Command**: `gunicorn run:app --bind 0.0.0.0:$PORT`
-   - **Instance Type**: Free (or Paid for better performance)
+   - **Instance Type**: **Free** ⭐ (This is the free tier - no credit card required!)
+5. Click **"Create Web Service"**
 
 ### Step 3: Configure Environment Variables
 
-In Render Dashboard → Your Service → **Environment** tab, add:
+**Important:** You can add environment variables AFTER creating the service (or before if you want to set them up first).
+
+In Render Dashboard → Your Service → **Environment** tab, click **"Add Environment Variable"** and add:
 
 ```
 APPSEED_CONFIG_MODE=Production
@@ -72,6 +69,8 @@ python -c "import secrets; print(secrets.token_hex(32))"
 
 **Important:** Keep your SECRET_KEY secure and never commit it to Git!
 
+After adding environment variables, click **"Manual Deploy"** → **"Deploy latest commit"** to restart with new variables.
+
 ### Step 4: MongoDB Atlas Configuration
 
 Your MongoDB connection is already configured in `app/admin/mongodb.py`. Ensure:
@@ -82,22 +81,22 @@ Your MongoDB connection is already configured in `app/admin/mongodb.py`. Ensure:
    - Or add Render's specific IP ranges (check Render docs)
 
 2. **Connection String**: Already configured ✅
-   - If you want to use environment variables, update `app/admin/mongodb.py`:
+   - If you want to use environment variables for better security, update `app/admin/mongodb.py`:
      ```python
      MONGO_URI = os.environ.get('MONGO_URI', 'mongodb+srv://root:root@talent-nexus.g8stfhr.mongodb.net/?appName=talent-nexus')
      ```
    - Then add `MONGO_URI` to Render environment variables
 
-### Step 5: Deploy
+### Step 5: Deploy & Verify
 
-1. Click **"Create Web Service"** (or **"Apply"** if using Blueprint)
-2. Render will:
+1. After clicking **"Create Web Service"**, Render will automatically:
    - Clone your repository
    - Install dependencies from `requirements.txt`
    - Build your application
    - Start the web service
-3. **Wait for deployment** (usually 2-5 minutes)
-4. Your app will be available at: `https://talent-nexus.onrender.com` (or your custom name)
+2. **Wait for deployment** (usually 2-5 minutes)
+3. Your app will be available at: `https://talent-nexus.onrender.com` (or your custom name)
+4. **Note**: On free tier, the service may spin down after 15 minutes of inactivity. It will auto-start when you visit the URL (may take ~30 seconds)
 
 ### Step 6: Verify Deployment
 
@@ -106,12 +105,7 @@ Test these URLs:
 - ✅ Admin login: `https://your-app.onrender.com/admin/login`
 - ✅ Jobs list: `https://your-app.onrender.com/admin/jobs` (after login)
 
-## 🔧 Configuration Files Created
-
-### `render.yaml`
-- Defines your web service configuration
-- Automatically sets up environment variables
-- Uses Render's auto-generated PORT
+## 🔧 Configuration Files
 
 ### Updated `Procfile`
 - Updated to use `$PORT` environment variable (Render sets this automatically)
@@ -154,11 +148,6 @@ Test these URLs:
   - Check `app/__init__.py` - static_folder should be `'base/static'`
   - Clear browser cache
 
-### Issue: Database migration errors
-- **Solution**: 
-  - SQLite database won't persist on Render (you're using MongoDB, so this is fine)
-  - If using PostgreSQL, ensure database is provisioned first
-
 ### Issue: Port binding errors
 - **Solution**: 
   - Verify `Procfile` uses `$PORT`
@@ -177,6 +166,7 @@ Test these URLs:
   - 750 hours/month (enough for 24/7 operation)
   - Spins down after 15 minutes of inactivity
   - Spins up automatically on first request (may take ~30 seconds)
+  - **No credit card required** ✅
 
 - **Starter Plan ($7/month)**:
   - Always-on service
@@ -203,7 +193,7 @@ Your Flask app should now be live on Render.com!
 **Next Steps:**
 1. Test all functionality
 2. Monitor logs for any issues
-3. Consider upgrading to Starter plan for production use
+3. Consider upgrading to Starter plan for production use (optional)
 4. Set up custom domain if needed
 
 ## 📚 Additional Resources
@@ -211,4 +201,3 @@ Your Flask app should now be live on Render.com!
 - [Render Python Documentation](https://render.com/docs/python)
 - [Render Environment Variables](https://render.com/docs/environment-variables)
 - [Render Custom Domains](https://render.com/docs/custom-domains)
-

@@ -7,3 +7,5 @@ email_validator
 gunicorn
 pymongo
 dnspython
+matplotlib
+pandas

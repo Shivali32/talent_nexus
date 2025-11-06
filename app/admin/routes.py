@@ -4,11 +4,17 @@ License: MIT
 Copyright (c) 2019 - present AppSeed.us
 """
 
-from flask import render_template, redirect, request, url_for, session, jsonify, flash
+from flask import render_template, redirect, request, url_for, session, jsonify, flash, current_app
 from flask_login import login_required, current_user
 from bson import ObjectId
 import json
 from datetime import datetime
+import os
+import pandas as pd
+import matplotlib
+matplotlib.use('Agg')  # Use non-interactive backend
+import matplotlib.pyplot as plt
+from textwrap import wrap
 
 from app.admin import blueprint
 from app.base.forms import LoginForm
@@ -35,6 +41,24 @@ SAMPLE_APPLICATIONS = [
         'position': 'Financial Analyst',
         'applied_date': 'Oct 12, 2025',
         'status': 'Applied'
+    },
+    {
+        'id': 3,
+        'candidate_name': 'Neeha Agrawal',
+        'candidate_email': 'neehagrawal2023@gmail.com',
+        'candidate_phone': '785456560874',
+        'position': 'Data Science Analyst',
+        'applied_date': 'Oct 10, 2025',
+        'status': 'Interview'    
+    },
+    {
+        'id': 4,
+        'candidate_name': 'Shamika Karnik',
+        'candidate_email': 'shamika3456@gmail.com',
+        'candidate_phone': '785456560874',
+        'position': 'Associate Designer',
+        'applied_date': 'Oct 05, 2025',
+        'status': 'Reviewing'
     }
 ]
 
@@ -275,3 +299,144 @@ def job_delete(job_id):
         flash(f'Error deleting job: {str(e)}', 'danger')
     
     return redirect(url_for('admin_blueprint.jobs_list'))
+
+@blueprint.route('/statistics')
+def statistics():
+    """Generate statistics charts from MongoDB jobs data"""
+    check = require_admin()
+    if check:
+        return check
+    
+    try:
+        # Get jobs from MongoDB
+        collection = MongoDB.get_collection()
+        jobs = list(collection.find({}))
+        
+        if not jobs:
+            flash('No jobs data available for statistics', 'warning')
+            return render_template('admin/statistics.html')
+        
+        # Convert to DataFrame
+        df = pd.DataFrame(jobs)
+        df['annual_salary'] = pd.to_numeric(df['annual_salary'], errors='coerce')
+        
+        # Create charts directory in Flask static folder
+        static_folder = current_app.static_folder
+        chart_path = os.path.join(static_folder, 'charts')
+        os.makedirs(chart_path, exist_ok=True)
+        
+        # Fluorescent color theme
+        neon = {
+            "blue": "#00FFFF",
+            "pink": "#FF00FF",
+            "green": "#39FF14",
+            "yellow": "#FFFF33",
+            "orange": "#FF5F1F",
+            "purple": "#9400D3"
+        }
+        
+        # 1. SALARY DISTRIBUTION (Histogram)
+        plt.figure(figsize=(6, 4))
+        salary_data = df['annual_salary'].dropna()
+        if len(salary_data) > 0:
+            plt.hist(salary_data, bins=20, color=neon["green"], edgecolor=neon["blue"])
+            plt.xlabel("Annual Salary", color="black")
+            plt.ylabel("Count", color="black")
+            plt.xticks(color="black")
+            plt.yticks(color="black")
+            plt.gca().set_facecolor('white')
+            plt.tight_layout()
+            plt.savefig(os.path.join(chart_path, "salary_distribution.png"), 
+                       facecolor="white", edgecolor='none')
+            plt.close()
+        
+        # 2. SALARY BY EXPERIENCE LEVEL (Bar Chart)
+        exp_salary = df.groupby("formatted_experience_level")["annual_salary"].mean().dropna()
+        if len(exp_salary) > 0:
+            plt.figure(figsize=(6, 4))
+            plt.bar(exp_salary.index, exp_salary.values, color=neon["pink"])
+            plt.xlabel("Experience Level", color="black")
+            plt.ylabel("Avg Salary", color="black")
+            plt.xticks(rotation=45, color="black")
+            plt.yticks(color="black")
+            plt.gca().set_facecolor('white')
+            plt.tight_layout()
+            plt.savefig(os.path.join(chart_path, "salary_by_experience.png"), 
+                       facecolor="white", edgecolor='none')
+            plt.close()
+        
+        # 3. TOP JOB TITLES (Wrapped labels)
+        if 'title' in df.columns and df['title'].notna().any():
+            title_counts = df['title'].value_counts().head(10)
+            if len(title_counts) > 0:
+                wrapped_labels = ["\n".join(wrap(str(t), 35)) for t in title_counts.index]
+                plt.figure(figsize=(10, 8))
+                plt.barh(wrapped_labels, title_counts.values, color=neon["orange"], height=0.6)
+                plt.gca().invert_yaxis()
+                plt.xlabel("Count", color="black")
+                plt.xticks(color="black")
+                plt.yticks(color="black")
+                plt.gca().set_facecolor('white')
+                plt.tight_layout()
+                plt.savefig(os.path.join(chart_path, "top_titles.png"), 
+                           facecolor="white", edgecolor='none')
+                plt.close()
+        
+        # 4. TOP LOCATIONS
+        if 'location' in df.columns and df['location'].notna().any():
+            loc_counts = df['location'].value_counts().head(10)
+            if len(loc_counts) > 0:
+                plt.figure(figsize=(6, 4))
+                plt.barh(loc_counts.index, loc_counts.values, color=neon["yellow"])
+                plt.gca().invert_yaxis()
+                plt.xlabel("Count", color="black")
+                plt.xticks(color="black")
+                plt.yticks(color="black")
+                plt.gca().set_facecolor('white')
+                plt.tight_layout()
+                plt.savefig(os.path.join(chart_path, "top_locations.png"), 
+                           facecolor="white", edgecolor='none')
+                plt.close()
+        
+        # 5. WORK TYPE DONUT CHART
+        if 'formatted_work_type' in df.columns and df['formatted_work_type'].notna().any():
+            work_counts = df['formatted_work_type'].value_counts()
+            if len(work_counts) > 0:
+                plt.figure(figsize=(6, 6))
+                colors = [neon["green"], neon["pink"], neon["yellow"], neon["blue"], neon["orange"], neon["purple"]]
+                colors = colors[:len(work_counts)]
+                plt.pie(work_counts.values, labels=work_counts.index, colors=colors,
+                        autopct='%1.1f%%', pctdistance=0.85, textprops={'color': "black"})
+                centre_circle = plt.Circle((0, 0), 0.70, fc='white')
+                fig = plt.gcf()
+                fig.gca().add_artist(centre_circle)
+                plt.gca().set_facecolor('white')
+                plt.tight_layout()
+                plt.savefig(os.path.join(chart_path, "work_type_donut.png"), 
+                           facecolor="white", edgecolor='none')
+                plt.close()
+        
+        # 6. EXPERIENCE LEVEL DONUT CHART
+        if 'formatted_experience_level' in df.columns and df['formatted_experience_level'].notna().any():
+            exp_counts = df['formatted_experience_level'].value_counts()
+            if len(exp_counts) > 0:
+                plt.figure(figsize=(6, 6))
+                colors = [neon["orange"], neon["purple"], neon["green"], neon["pink"], neon["yellow"]]
+                colors = colors[:len(exp_counts)]
+                plt.pie(exp_counts.values, labels=exp_counts.index, colors=colors,
+                        autopct='%1.1f%%', pctdistance=0.85, textprops={'color': "black"})
+                centre_circle = plt.Circle((0, 0), 0.70, fc='white')
+                fig = plt.gcf()
+                fig.gca().add_artist(centre_circle)
+                plt.title("Experience Level Distribution", color="black", fontsize=16)
+                plt.gca().set_facecolor('white')
+                plt.tight_layout()
+                plt.savefig(os.path.join(chart_path, "experience_donut.png"), 
+                           facecolor="white", edgecolor='none')
+                plt.close()
+        
+        return render_template('admin/statistics.html')
+        
+    except Exception as e:
+        flash(f'Error generating statistics: {str(e)}', 'danger')
+        return render_template('admin/statistics.html')

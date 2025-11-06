@@ -1,0 +1,91 @@
+{% extends "base-admin.html" %}
+
+{% block title %} Statistics Dashboard {% endblock %} 
+
+{% block content %}
+<style>
+  .chart-container {
+    /* background: #1a1a1a; */
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0px 0px 15px rgba(255, 0, 0, 0.3);
+    margin-bottom: 30px;
+  }
+  .chart-container h3 {
+    /* color: white; */
+    margin-bottom: 15px;
+    font-weight: 600;
+  }
+  .chart-container img {
+    width: 100%;
+    border-radius: 10px;
+  }
+  .row {
+    margin-bottom: 30px;
+  }
+</style>
+
+  <div class="page-wrapper">
+    <div class="container my-4">
+      
+      <!-- Header -->
+      <div class="mb-4">
+        <div>
+          <h1 class="h2 font-weight-bold mb-1">Hiring Insights Dashboard</h1>
+          <p class="text-muted mb-0">Visual analytics and statistics from job postings</p>
+        </div>
+      </div>
+
+      <!-- Row 1 -->
+      <div class="row">
+        <div class="col-md-6">
+          <div class="chart-container">
+            <h3>Salary Distribution</h3>
+            <img src="/static/charts/salary_distribution.png" alt="Salary Distribution">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="chart-container">
+            <h3>Salary by Experience</h3>
+            <img src="/static/charts/salary_by_experience.png" alt="Salary by Experience">
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="row">
+        <div class="col-md-6">
+          <div class="chart-container">
+            <h3>Top 10 Job Titles</h3>
+            <img src="/static/charts/top_titles.png" alt="Top Job Titles">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="chart-container">
+            <h3>Top 10 Locations</h3>
+            <img src="/static/charts/top_locations.png" alt="Top Locations">
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3 -->
+      <div class="row">
+        <div class="col-md-6">
+          <div class="chart-container">
+            <h3>Work Type Distribution</h3>
+            <img src="/static/charts/work_type_donut.png" alt="Work Type Distribution">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="chart-container">
+            <h3>Experience Level Distribution</h3>
+            <img src="/static/charts/experience_donut.png" alt="Experience Level Distribution">
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+{% endblock content %}

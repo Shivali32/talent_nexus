@@ -133,6 +133,9 @@
                   <a href={{ url_for('admin_blueprint.job_create') }} class="admin-nav-link {% if request.endpoint == 'admin_blueprint.job_create' %}active{% endif %}">
                     <i class="fe fe-plus mr-1"></i>New Job
                   </a>
+                  <a href={{ url_for('admin_blueprint.statistics') }} class="admin-nav-link {% if request.endpoint == 'admin_blueprint.statistics' %}active{% endif %}">
+                    <i class="fe fe-bar-chart-2 mr-1"></i>Statistics
+                  </a>
                 </nav>
               </div>
               <div>
