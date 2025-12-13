@@ -69,7 +69,7 @@
         <div class="card-header" style="background-color: #D71E2B; color: white;">
           <div class="d-flex justify-content-between align-items-center w-100">
             <h2 class="h3 font-weight-bold mb-0">Job Details</h2>
-            <button class="btn btn-light btn-lg">
+            <button class="btn btn-light btn-lg" onclick="applyForJob('{{ job._id }}')">
               <i class="fe fe-send mr-2"></i>Apply Now
             </button>
           </div>
@@ -164,7 +164,7 @@
                 </a>
               </div>
               <div class="col-md-6 text-right">
-                <button class="btn btn-primary btn-lg">
+                <button class="btn btn-primary btn-lg" onclick="applyForJob('{{ job._id }}')">
                   <i class="fe fe-send mr-2"></i>Apply Now
                 </button>
               </div>
@@ -179,5 +179,86 @@
 {% endblock content %}
 
 {% block javascripts %}
+<script>
+function applyForJob(jobId) {
+    // Show loading state
+    const buttons = document.querySelectorAll('button[onclick*="applyForJob"]');
+    buttons.forEach(btn => {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fe fe-loader mr-2"></i>Applying...';
+    });
+    
+    // Make POST request to apply endpoint
+    fetch(`/apply/${jobId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'same-origin'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Show success popup
+            showSuccessPopup();
+        } else {
+            // Show error message
+            alert('Error: ' + (data.error || 'Failed to submit application'));
+            // Reset buttons
+            buttons.forEach(btn => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fe fe-send mr-2"></i>Apply Now';
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while submitting your application. Please try again.');
+        // Reset buttons
+        buttons.forEach(btn => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fe fe-send mr-2"></i>Apply Now';
+        });
+    });
+}
+
+function showSuccessPopup() {
+    // Create popup overlay
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 9999; display: flex; justify-content: center; align-items: center;';
+    
+    // Create popup content
+    const popup = document.createElement('div');
+    popup.style.cssText = 'background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); text-align: center; max-width: 400px; width: 90%;';
+    
+    popup.innerHTML = `
+        <div style="color: #28a745; font-size: 48px; margin-bottom: 20px;">
+            <i class="fe fe-check-circle" style="font-size: 48px;"></i>
+        </div>
+        <h3 style="color: #333; margin-bottom: 15px; font-weight: 600;">Application Successfully Submitted!</h3>
+        <p style="color: #666; margin-bottom: 25px;">Your application has been received. We will review it and get back to you soon.</p>
+        <button onclick="redirectToDashboard()" class="btn btn-primary" style="background-color: #D71E2B; border-color: #D71E2B; padding: 10px 30px; font-size: 16px;">
+            Return to Dashboard
+        </button>
+    `;
+    
+    overlay.appendChild(popup);
+    document.body.appendChild(overlay);
+    
+    // Store overlay reference for cleanup
+    window.currentPopupOverlay = overlay;
+}
+
+function redirectToDashboard() {
+    // Remove popup
+    if (window.currentPopupOverlay) {
+        document.body.removeChild(window.currentPopupOverlay);
+        window.currentPopupOverlay = null;
+    }
+    
+    // Redirect to dashboard
+    window.location.href = "{{ url_for('home_blueprint.index') }}";
+}
+</script>
 {% endblock javascripts %}
 
